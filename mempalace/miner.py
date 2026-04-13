@@ -22,14 +22,19 @@ from .palace import SKIP_DIRS, get_collection, file_already_mined
 READABLE_EXTENSIONS = {
     ".txt",
     ".md",
+    ".json",
+    ".yaml",
+    ".yml",
+    ".csv",
+    ".toml",
+}
+
+CODE_EXTENSIONS = {
     ".py",
     ".js",
     ".ts",
     ".jsx",
     ".tsx",
-    ".json",
-    ".yaml",
-    ".yml",
     ".html",
     ".css",
     ".java",
@@ -37,9 +42,7 @@ READABLE_EXTENSIONS = {
     ".rs",
     ".rb",
     ".sh",
-    ".csv",
     ".sql",
-    ".toml",
 }
 
 SKIP_FILENAMES = {
@@ -49,6 +52,11 @@ SKIP_FILENAMES = {
     "mempal.yml",
     ".gitignore",
     "package-lock.json",
+    "package.json",
+    "tsconfig.json",
+    "next-env.d.ts",
+    "next.config.js",
+    ".agent-state.json",
 }
 
 CHUNK_SIZE = 800  # chars per drawer
@@ -289,9 +297,14 @@ def detect_room(filepath: Path, content: str, rooms: list, project_path: Path) -
     content_lower = content[:2000].lower()
 
     # Priority 1: folder path matches room name or keywords
+    # Skip "general" — it's a fallback, not a real topic folder
     path_parts = relative.replace("\\", "/").split("/")
     for part in path_parts[:-1]:  # skip filename itself
+        if part == "general":
+            continue
         for room in rooms:
+            if room["name"] == "general":
+                continue
             candidates = [room["name"].lower()] + [k.lower() for k in room.get("keywords", [])]
             if any(part == c or c in part or part in c for c in candidates):
                 return room["name"]

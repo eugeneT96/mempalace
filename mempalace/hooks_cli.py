@@ -18,18 +18,20 @@ SAVE_INTERVAL = 15
 STATE_DIR = Path.home() / ".mempalace" / "hook_state"
 
 STOP_BLOCK_REASON = (
-    "AUTO-SAVE checkpoint. Save key topics, decisions, quotes, and code "
-    "from this session to your memory system. Organize into appropriate "
-    "categories. Use verbatim quotes where possible. Continue conversation "
-    "after saving."
+    "AUTO-SAVE checkpoint. Use the mempalace MCP tools to save key topics, "
+    "decisions, and quotes from this session. For each item worth saving, "
+    "call mempalace_add_drawer with wing='ludas' and the appropriate room "
+    "(retail, dtc, operations, packaging, marketing, team, tech, contacts). "
+    "Use verbatim quotes where possible. Then continue the conversation."
 )
 
 PRECOMPACT_BLOCK_REASON = (
-    "COMPACTION IMMINENT. Save ALL topics, decisions, quotes, code, and "
-    "important context from this session to your memory system. Be thorough "
-    "\u2014 after compaction, detailed context will be lost. Organize into "
-    "appropriate categories. Use verbatim quotes where possible. Save "
-    "everything, then allow compaction to proceed."
+    "COMPACTION IMMINENT. Use the mempalace MCP tools to save ALL topics, "
+    "decisions, quotes, and important context from this session. Call "
+    "mempalace_add_drawer for each item with wing='ludas' and the appropriate "
+    "room (retail, dtc, operations, packaging, marketing, team, tech, contacts). "
+    "Be thorough — after compaction, detailed context will be lost. "
+    "Use verbatim quotes. Save everything, then allow compaction to proceed."
 )
 
 

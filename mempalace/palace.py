@@ -31,6 +31,8 @@ SKIP_DIRS = {
     ".eggs",
     "htmlcov",
     "target",
+    ".claude",
+    "secrets",
 }
 
 
