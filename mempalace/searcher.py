@@ -11,6 +11,8 @@ from pathlib import Path
 
 import chromadb
 
+from .palace import get_client_for_path
+
 logger = logging.getLogger("mempalace_mcp")
 
 
@@ -24,7 +26,7 @@ def search(query: str, palace_path: str, wing: str = None, room: str = None, n_r
     Optionally filter by wing (project) or room (aspect).
     """
     try:
-        client = chromadb.PersistentClient(path=palace_path)
+        client = get_client_for_path(palace_path)
         col = client.get_collection("mempalace_drawers")
     except Exception:
         print(f"\n  No palace found at {palace_path}")
@@ -91,21 +93,33 @@ def search(query: str, palace_path: str, wing: str = None, room: str = None, n_r
 
 
 def search_memories(
-    query: str, palace_path: str, wing: str = None, room: str = None, n_results: int = 5
+    query: str,
+    palace_path: str = None,
+    wing: str = None,
+    room: str = None,
+    n_results: int = 5,
+    collection=None,
 ) -> dict:
     """
     Programmatic search — returns a dict instead of printing.
     Used by the MCP server and other callers that need data.
+
+    Pass `collection` directly to reuse a cached client (preferred — supports remote
+    palace). If `collection` is None, falls back to opening a PersistentClient at
+    palace_path (local-only).
     """
-    try:
-        client = chromadb.PersistentClient(path=palace_path)
-        col = client.get_collection("mempalace_drawers")
-    except Exception as e:
-        logger.error("No palace found at %s: %s", palace_path, e)
-        return {
-            "error": "No palace found",
-            "hint": "Run: mempalace init <dir> && mempalace mine <dir>",
-        }
+    if collection is not None:
+        col = collection
+    else:
+        try:
+            client = get_client_for_path(palace_path)
+            col = client.get_collection("mempalace_drawers")
+        except Exception as e:
+            logger.error("No palace found at %s: %s", palace_path, e)
+            return {
+                "error": "No palace found",
+                "hint": "Run: mempalace init <dir> && mempalace mine <dir>",
+            }
 
     # Build where filter
     where = {}

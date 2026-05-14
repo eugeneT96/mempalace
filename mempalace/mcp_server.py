@@ -30,7 +30,7 @@ from .config import MempalaceConfig, sanitize_name, sanitize_content
 from .version import __version__
 from .searcher import search_memories
 from .palace_graph import traverse, find_tunnels, graph_stats
-import chromadb
+from .palace import get_client as _palace_get_client
 
 from .knowledge_graph import KnowledgeGraph
 
@@ -105,10 +105,10 @@ _collection_cache = None
 
 
 def _get_client():
-    """Return a singleton ChromaDB PersistentClient."""
+    """Return a singleton ChromaDB client (HttpClient if remote palace configured, else PersistentClient)."""
     global _client_cache
     if _client_cache is None:
-        _client_cache = chromadb.PersistentClient(path=_config.palace_path)
+        _client_cache = _palace_get_client(_config)
     return _client_cache
 
 
@@ -247,9 +247,12 @@ def tool_get_taxonomy():
 
 
 def tool_search(query: str, limit: int = 5, wing: str = None, room: str = None):
+    col = _get_collection()
+    if not col:
+        return _no_palace()
     return search_memories(
         query,
-        palace_path=_config.palace_path,
+        collection=col,
         wing=wing,
         room=room,
         n_results=limit,

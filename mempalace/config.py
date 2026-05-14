@@ -153,6 +153,28 @@ class MempalaceConfig:
         return self._file_config.get("collection_name", DEFAULT_COLLECTION_NAME)
 
     @property
+    def chroma_credentials(self):
+        """Remote ChromaDB credentials dict, or None for local-only mode.
+
+        Loads from ~/.mempalace/chroma_credentials.json (override path with
+        MEMPALACE_CHROMA_CREDENTIALS env var). Expected keys: url, auth_type,
+        username, password. Returns None if the file is missing/invalid or has
+        no `url` field; callers then fall back to PersistentClient at palace_path.
+        """
+        env_path = os.environ.get("MEMPALACE_CHROMA_CREDENTIALS")
+        creds_path = Path(env_path) if env_path else self._config_dir / "chroma_credentials.json"
+        if not creds_path.exists():
+            return None
+        try:
+            with open(creds_path, "r") as f:
+                data = json.load(f)
+        except (json.JSONDecodeError, OSError):
+            return None
+        if not isinstance(data, dict) or not data.get("url"):
+            return None
+        return data
+
+    @property
     def people_map(self):
         """Mapping of name variants to canonical names."""
         if self._people_map_file.exists():
