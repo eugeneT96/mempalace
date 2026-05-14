@@ -34,6 +34,8 @@ import time
 
 import chromadb
 
+from .palace import get_client_for_path
+
 
 COLLECTION_NAME = "mempalace_drawers"
 
@@ -90,7 +92,7 @@ def scan_palace(palace_path=None, only_wing=None):
     print(f"\n  Palace: {palace_path}")
     print("  Loading...")
 
-    client = chromadb.PersistentClient(path=palace_path)
+    client = get_client_for_path(palace_path)
     col = client.get_collection(COLLECTION_NAME)
 
     where = {"wing": only_wing} if only_wing else None
@@ -174,7 +176,7 @@ def prune_corrupt(palace_path=None, confirm=False):
         print("  Re-run with --confirm to actually delete.")
         return
 
-    client = chromadb.PersistentClient(path=palace_path)
+    client = get_client_for_path(palace_path)
     col = client.get_collection(COLLECTION_NAME)
     before = col.count()
     print(f"  Collection size before: {before:,}")
@@ -222,7 +224,7 @@ def rebuild_index(palace_path=None):
     print(f"{'=' * 55}\n")
     print(f"  Palace: {palace_path}")
 
-    client = chromadb.PersistentClient(path=palace_path)
+    client = get_client_for_path(palace_path)
     try:
         col = client.get_collection(COLLECTION_NAME)
         total = col.count()

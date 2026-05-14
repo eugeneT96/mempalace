@@ -107,6 +107,14 @@ def detect_chromadb_version(db_path: str) -> str:
 def migrate(palace_path: str, dry_run: bool = False):
     """Migrate a palace to the currently installed ChromaDB version."""
     import chromadb
+    from .config import MempalaceConfig
+
+    if MempalaceConfig().chroma_credentials:
+        print("\n  Remote ChromaDB is configured (chroma_credentials.json present).")
+        print("  migrate.py only operates on local palace data and would not affect remote.")
+        print("  Server-side schema is owned by the Chroma server image version.")
+        print("  Aborting.")
+        return False
 
     palace_path = os.path.expanduser(palace_path)
     db_path = os.path.join(palace_path, "chroma.sqlite3")

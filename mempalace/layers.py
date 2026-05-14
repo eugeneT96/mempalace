@@ -24,6 +24,7 @@ from collections import defaultdict
 import chromadb
 
 from .config import MempalaceConfig
+from .palace import get_client_for_path
 
 
 # ---------------------------------------------------------------------------
@@ -91,7 +92,7 @@ class Layer1:
     def generate(self) -> str:
         """Pull top drawers from ChromaDB and format as compact L1 text."""
         try:
-            client = chromadb.PersistentClient(path=self.palace_path)
+            client = get_client_for_path(self.palace_path)
             col = client.get_collection("mempalace_drawers")
         except Exception:
             return "## L1 — No palace found. Run: mempalace mine <dir>"
@@ -196,7 +197,7 @@ class Layer2:
     def retrieve(self, wing: str = None, room: str = None, n_results: int = 10) -> str:
         """Retrieve drawers filtered by wing and/or room."""
         try:
-            client = chromadb.PersistentClient(path=self.palace_path)
+            client = get_client_for_path(self.palace_path)
             col = client.get_collection("mempalace_drawers")
         except Exception:
             return "No palace found."
@@ -260,7 +261,7 @@ class Layer3:
     def search(self, query: str, wing: str = None, room: str = None, n_results: int = 5) -> str:
         """Semantic search, returns compact result text."""
         try:
-            client = chromadb.PersistentClient(path=self.palace_path)
+            client = get_client_for_path(self.palace_path)
             col = client.get_collection("mempalace_drawers")
         except Exception:
             return "No palace found."
@@ -316,7 +317,7 @@ class Layer3:
     ) -> list:
         """Return raw dicts instead of formatted text."""
         try:
-            client = chromadb.PersistentClient(path=self.palace_path)
+            client = get_client_for_path(self.palace_path)
             col = client.get_collection("mempalace_drawers")
         except Exception:
             return []
@@ -437,7 +438,7 @@ class MemoryStack:
 
         # Count drawers
         try:
-            client = chromadb.PersistentClient(path=self.palace_path)
+            client = get_client_for_path(self.palace_path)
             col = client.get_collection("mempalace_drawers")
             count = col.count()
             result["total_drawers"] = count
